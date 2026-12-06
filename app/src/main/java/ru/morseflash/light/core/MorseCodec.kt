@@ -142,6 +142,7 @@ object MorseCodec {
      */
     fun unsupported(text: String): String = normalizeAll(text)
         .filter { it != ' ' && it != '/' && charToCode(it) == null }
+        .toList()
         .distinct()
         .joinToString("")
 
@@ -256,7 +257,7 @@ object MorseCodec {
         if (lang == Language.RU) cyrillicReverse else latinReverse
 
     private fun render(codes: List<String>, reverse: Map<String, Char>): String =
-        codes.joinToString("") { reverse[it] ?: '?' }
+        codes.joinToString("") { reverse[it]?.toString() ?: "?" }
 
     /** Все варианты прочтения слова; пустой список, если комбинаций слишком много. */
     private fun combinations(codes: List<String>): List<String> {
@@ -318,7 +319,7 @@ object MorseCodec {
         for (raw in text) {
             val ch = normalize(raw)
             when {
-                ch == ' ', ch == '/' -> inWord = false
+                ch == ' ' || ch == '/' -> inWord = false
                 else -> {
                     val code = charToCode(ch) ?: continue
                     if (!inWord) {
