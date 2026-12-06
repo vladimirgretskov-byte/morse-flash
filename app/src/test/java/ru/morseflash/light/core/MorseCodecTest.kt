@@ -14,8 +14,8 @@ class MorseCodecTest {
 
     @Test
     fun russianEncodesToMorse() {
-        // П .--.  Р .-.  И ..  В .--.  Е .  Т -
-        assertEquals(".--. .-. .. .--. . -", MorseCodec.textToMorse("ПРИВЕТ"))
+        // П .--.  Р .-.  И ..  В .--  Е .  Т -
+        assertEquals(".--. .-. .. .-- . -", MorseCodec.textToMorse("ПРИВЕТ"))
         // М --  О ---  Р .-.  З --..  Е .
         assertEquals("-- --- .-. --.. .", MorseCodec.textToMorse("МОРЗЕ"))
     }
@@ -131,7 +131,7 @@ class MorseCodecTest {
     fun longUnknownWordStillDecodes() {
         // перебор ограничен 512 комбинациями: слово длиннее лимита не должно
         // превращаться в «?????», а читаться таблицей языка
-        val text = MorseCodec.morseToText("АБВГДЕЖЗИКЛМН", MorseCodec.DecodeMode.RU)
+        val text = MorseCodec.textToMorse("АБВГДЕЖЗИКЛМН")
         val back = MorseCodec.morseToText(text, MorseCodec.DecodeMode.RU)
         assertEquals("АБВГДЕЖЗИКЛМН", back)
         val auto = MorseCodec.morseToText(text, MorseCodec.DecodeMode.AUTO)
@@ -173,9 +173,11 @@ class MorseCodecTest {
     @Test
     fun signalCountMatchesMorseLength() {
         val text = "ПРИВЕТ МИР"
-        val expected = MorseCodec.textToMorse(text)
+        // на каждый символ — один импульс, плюс по одному сигналу-паузе на слово
+        val symbols = MorseCodec.textToMorse(text)
             .split(" ").filter { it != MorseCodec.WORD_SEPARATOR }.sumOf { it.length }
-        assertEquals(expected, MorseCodec.textToSignals(text, 100L).size)
+        val words = text.split(Regex("\\s+")).count { it.isNotBlank() }
+        assertEquals(symbols + words, MorseCodec.textToSignals(text, 100L).size)
     }
 
     @Test
