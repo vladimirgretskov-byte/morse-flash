@@ -11,19 +11,181 @@ HISTORY, SMOOTH, DEBOUNCE, PEAK_DECAY = 40, 5, 2, 0.9995
 DASH_FACTOR, LETTER_GAP, WORD_GAP = 1.7, 2.0, 5.0
 WORD_SEP = " / "
 
-MAP = {'A': '.-', 'B': '-...', 'C': '-.-.', 'D': '-..', 'E': '.', 'F': '..-.', 'G': '--.',
-       'H': '....', 'I': '..', 'J': '.---', 'K': '-.-', 'L': '.-..', 'M': '--', 'N': '-.',
-       'O': '---', 'P': '.--.', 'Q': '--.-', 'R': '.-.', 'S': '...', 'T': '-', 'U': '..-',
-       'V': '...-', 'W': '.--', 'X': '-..-', 'Y': '-.--', 'Z': '--..',
-       '0': '-----', '1': '.----', '2': '..---', '3': '...--', '4': '....-', '5': '.....',
-       '6': '-....', '7': '--...', '8': '---..', '9': '----.'}
-REV = {}
-for k, v in MAP.items():
-    REV[v] = k
+# ------------------------------------------------------------------ таблицы
+
+LATIN = {'A': '.-', 'B': '-...', 'C': '-.-.', 'D': '-..', 'E': '.', 'F': '..-.', 'G': '--.',
+         'H': '....', 'I': '..', 'J': '.---', 'K': '-.-', 'L': '.-..', 'M': '--', 'N': '-.',
+         'O': '---', 'P': '.--.', 'Q': '--.-', 'R': '.-.', 'S': '...', 'T': '-', 'U': '..-',
+         'V': '...-', 'W': '.--', 'X': '-..-', 'Y': '-.--', 'Z': '--..'}
+
+# цифры и пунктуация общие для русского и латинского текста
+COMMON = {'0': '-----', '1': '.----', '2': '..---', '3': '...--', '4': '....-', '5': '.....',
+          '6': '-....', '7': '--...', '8': '---..', '9': '----.',
+          '.': '.-.-.-', ',': '--..--', '?': '..--..', '!': '-.-.--', '/': '-..-.',
+          '(': '-.--.', ')': '-.--.', '&': '.-...', ':': '---...', ';': '-.-.-.',
+          '=': '-...-', '+': '.-.-.', '-': '-....-', '_': '..--.-', '$': '...-..-',
+          '@': '.--.-.', "'": '.----.', '"': '.-..-.'}
+
+# русская азбука Морзе (кириллица А-Я + Ё)
+CYR = {'А': '.-', 'Б': '-...', 'В': '.--', 'Г': '--.', 'Д': '-..', 'Е': '.', 'Ж': '...-',
+       'З': '--..', 'И': '..', 'Й': '.---', 'К': '-.-', 'Л': '.-..', 'М': '--', 'Н': '-.',
+       'О': '---', 'П': '.--.', 'Р': '.-.', 'С': '...', 'Т': '-', 'У': '..-', 'Ф': '..-.',
+       'Х': '....', 'Ц': '-.-.', 'Ч': '---.', 'Ш': '----', 'Щ': '--.-', 'Ъ': '--.--',
+       'Ы': '-.--', 'Ь': '-..-', 'Э': '..-..', 'Ю': '..--', 'Я': '.-.-', 'Ё': '.'}
+
+ALIASES = {'«': '.-..-.', '»': '.-..-.', '—': '-....-', '–': '-....-', '№': '.--.-.'}
+
+MAP = dict(LATIN)
+MAP.update(COMMON)
 
 
-def morse_to_text(m):
-    return ''.join(' ' if t == '/' else REV.get(t, '?') for t in m.split())
+def _reverse(table):
+    r = {}
+    for k, v in table.items():
+        r.setdefault(v, k)
+    return r
+
+
+CYR_REV = _reverse(dict(CYR, **COMMON))
+LAT_REV = _reverse(dict(LATIN, **COMMON))
+
+
+def char_to_code(ch):
+    ch = ch.upper()
+    if ch in CYR:
+        return CYR[ch]
+    if ch in LATIN:
+        return LATIN[ch]
+    if ch in COMMON:
+        return COMMON[ch]
+    return ALIASES.get(ch)
+
+
+def candidates(code):
+    out = []
+    for r in (CYR_REV, LAT_REV):
+        c = r.get(code)
+        if c and c not in out:
+            out.append(c)
+    return out
+
+
+RU_WORDS = {
+    'да', 'нет', 'спасибо', 'пожалуйста', 'привет', 'мир', 'помогите', 'помощь', 'погода',
+    'хорошо', 'плохо', 'который', 'это', 'что', 'как', 'дело', 'когда', 'где', 'куда',
+    'почему', 'я', 'ты', 'он', 'она', 'мы', 'вы', 'они', 'и', 'в', 'на', 'не', 'с', 'к',
+    'из', 'у', 'о', 'но', 'а', 'если', 'уже', 'ещё', 'теперь', 'потом', 'сейчас', 'завтра',
+    'сегодня', 'вечер', 'утро', 'день', 'ночь', 'дом', 'машина', 'город', 'работа',
+    'учёба', 'телефон', 'свет', 'включить', 'выключить', 'жди', 'стоп', 'вперёд', 'назад',
+    'лево', 'право', 'тест', 'проверка' }
+
+EN_WORDS = {
+    'yes', 'no', 'thanks', 'please', 'hello', 'world', 'help', 'stop', 'start', 'wait',
+    'send', 'code', 'test', 'the', 'and', 'you', 'are', 'is', 'not', 'this', 'that',
+    'what', 'when', 'where', 'why', 'how', 'good', 'bad', 'now', 'later', 'again', 'over',
+    'out', 'in', 'on', 'at', 'to', 'of', 'it', 'we', 'they', 'he', 'she', 'me', 'my', 'hi',
+    'ok', 'all', 'sos' }
+
+MAX_COMBOS = 512
+
+
+
+def _render(codes, table):
+    return ''.join(table.get(c, '?') for c in codes)
+
+
+def _combos(codes):
+    """Все прочтения слова; пустой список, если комбинаций слишком много."""
+    acc = ['']
+    for code in codes:
+        cand = candidates(code)
+        if not cand:
+            return ['?']
+        acc = [pre + c for pre in acc for c in cand]
+        if len(acc) > MAX_COMBOS:
+            return []
+    return acc
+
+
+UNKNOWN_PENALTY = 10
+CYR_LETTERS = set(CYR)
+LAT_LETTERS = set(LATIN)
+
+
+def _in_dict(word, d):
+    return word.lower() in d
+
+
+def _score(text, lang):
+    """Балл прочтения: словарь языка сообщения > словарь другого языка > нет '?'."""
+    own, other = (RU_WORDS, EN_WORDS) if lang == 'ru' else (EN_WORDS, RU_WORDS)
+    letters = CYR_LETTERS if lang == 'ru' else LAT_LETTERS
+    s = 0
+    if _in_dict(text, own):
+        s += 1000
+    if _in_dict(text, other):
+        s += 100
+    s -= UNKNOWN_PENALTY * text.count('?')
+    s += sum(1 for ch in text if ch in letters)
+    return s
+
+
+def _decode_auto(codes, lang):
+    if not codes:
+        return ''
+    best, best_score = None, None
+    for c in _combos(codes):
+        s = _score(c, lang)
+        if best_score is None or s > best_score:
+            best, best_score = c, s
+    if best is not None:
+        return best
+    return _render(codes, CYR_REV if lang == 'ru' else LAT_REV)
+
+
+def detect_language(words):
+    """Язык всего сообщения: по словам, читающимся однозначно на одном языке."""
+    ru_votes = en_votes = 0
+    for codes in words:
+        combos = _combos(codes)
+        if not combos:
+            continue
+        ru = any(_in_dict(c, RU_WORDS) for c in combos)
+        en = any(_in_dict(c, EN_WORDS) for c in combos)
+        if ru and not en:
+            ru_votes += 1
+        if en and not ru:
+            en_votes += 1
+    if ru_votes != en_votes:
+        return 'ru' if ru_votes > en_votes else 'en'
+    all_codes = [c for w in words for c in w]
+    if all_codes and all(c in CYR_REV for c in all_codes):
+        return 'ru'
+    return 'en'
+
+
+def _split_words(m):
+    words, cur = [], []
+    for t in m.split():
+        if t == '/':
+            if cur:
+                words.append(cur)
+                cur = []
+        else:
+            cur.append(t)
+    if cur:
+        words.append(cur)
+    return words
+
+
+def morse_to_text(m, mode='ru'):
+    words = _split_words(m)
+    if not words:
+        return ''
+    lang = detect_language(words) if mode == 'auto' else mode
+    if lang in ('ru', 'en') and mode != 'auto':
+        return ' '.join(_render(w, CYR_REV if lang == 'ru' else LAT_REV) for w in words)
+    return ' '.join(_decode_auto(w, lang) for w in words)
 
 
 def percentile(arr, q):
@@ -130,17 +292,17 @@ class Engine:
         self.buf.append('.' if d < unit * DASH_FACTOR else '-')
         self.last_off = now
 
-    def text(self):
-        return morse_to_text(''.join(self.buf).strip())
+    def text(self, mode='ru'):
+        return morse_to_text(''.join(self.buf).strip(), mode)
 
 
 def timeline(msg, unit):
     ev = []
     for ch in msg.upper():
-        if ch == ' ':
+        if ch.isspace():
             ev += [(0, 7 * unit), (0, 0)]
             continue
-        code = MAP.get(ch)
+        code = char_to_code(ch)
         if not code:
             continue
         for i, s in enumerate(code):
@@ -149,7 +311,7 @@ def timeline(msg, unit):
     return ev
 
 
-def run(msg, unit=200, fps=30, noise=8.0, amp=190.0, trials=20, show=False):
+def run(msg, unit=200, fps=30, noise=8.0, amp=190.0, trials=20, show=False, mode='ru'):
     ok = 0
     for _ in range(trials):
         eng = Engine(unit)
@@ -177,7 +339,7 @@ def run(msg, unit=200, fps=30, noise=8.0, amp=190.0, trials=20, show=False):
                     left -= frame
         # eng.text() — это ТЕКСТ, значит и ожидание должно быть текстом
         exp = ' '.join(msg.upper().split())
-        got = eng.text()
+        got = eng.text(mode)
         if show:
             print('   raw:', ''.join(eng.buf).strip(), '->', repr(got))
         ok += (got == exp)
@@ -187,12 +349,38 @@ def run(msg, unit=200, fps=30, noise=8.0, amp=190.0, trials=20, show=False):
 if __name__ == '__main__':
     random.seed(7)
     bad = 0
+
+    # 1. русская азбука Mode RU
+    RU_MSGS = ['ПРИВЕТ', 'СПАСИБО', 'ПОГОДА СЕГОДНЯ ХОРОШЕЯ', 'СОС', 'МИР', 'ДОМ',
+               'А Б В Г Д', '123 456', 'ЧТО НУЖНО ЗНАТЬ']
+    for msg in RU_MSGS:
+        for unit in (100, 150, 200, 300):
+            for noise in (2.0, 10.0):
+                ok, n = run(msg, unit=unit, noise=noise, trials=10, mode='ru')
+                if ok < n:
+                    bad += n - ok
+                    print(f'FAIL RU {msg:24s} unit={unit} noise={noise}: {ok}/{n}')
+
+    # 2. латиница Mode EN
     for msg in ['SOS', 'HELLO WORLD', '123 456', 'MICHAEL', 'A B', 'STOP NOW', 'E', 'T']:
         for unit in (100, 150, 200, 300):
             for noise in (2.0, 10.0):
-                ok, n = run(msg, unit=unit, noise=noise, trials=10)
+                ok, n = run(msg, unit=unit, noise=noise, trials=10, mode='en')
                 if ok < n:
                     bad += n - ok
-                    print(f'FAIL {msg:12s} unit={unit} noise={noise}: {ok}/{n}')
+                    print(f'FAIL EN {msg:12s} unit={unit} noise={noise}: {ok}/{n}')
+
+    # 3. автоопределение языка на осмысленных фразах
+    AUTO_CASES = [('ПРИВЕТ МИР', 'ПРИВЕТ МИР'), ('HELP ME', 'HELP ME'), ('STOP NOW', 'STOP NOW'),
+                  ('SOS', 'SOS'), ('ЧТО ТУТ', 'ЧТО ТУТ'), ('123 456', '123 456'),
+                  ('ПРИВЕТ HELP', 'ПРИВЕТ HELP'), ('HELP ПРИВЕТ', 'HELP ПРИВЕТ')]
+    for msg, expected in AUTO_CASES:
+        ok, n = run(msg, unit=200, noise=4.0, trials=10, mode='auto')
+        good = ok == n
+        if not good:
+            bad += n - ok
+        print(f"{'OK  ' if good else 'FAIL'} AUTO {msg:14s} -> {ok}/{n} (ожидалось {expected!r})")
+
     print('всего ошибок:', bad)
-    run('MICHAEL', unit=200, show=True, trials=1)
+    run('ПРИВЕТ МИР', unit=200, show=True, trials=1)
+    run('SOS HELP', unit=200, show=True, trials=1, mode='auto')
