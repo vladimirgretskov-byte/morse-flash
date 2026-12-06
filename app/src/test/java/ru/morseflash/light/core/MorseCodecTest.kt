@@ -180,7 +180,8 @@ class MorseCodecTest {
 
     @Test
     fun estimateUnitFindsDotCluster() {
-        val dots = listOf(200L, 205L, 198L, 202L, 195L)
+        // кластер точек вокруг 200 мс: медиана самого плотного тройки = 200
+        val dots = listOf(198L, 200L, 202L, 205L, 210L)
         val dotsAndDashes = dots + listOf(600L, 610L, 590L, 605L)
         assertEquals(200L, MorseCodec.estimateUnit(dotsAndDashes, 200L))
         // только тире — оценка ненадёжна
