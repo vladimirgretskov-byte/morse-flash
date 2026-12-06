@@ -22,4 +22,16 @@
 
     <string name="permission_camera">Для приёмника нужна камера</string>
     <string name="no_torch">Фонарик не найден или занят</string>
+    <string name="tx_empty">Введите текст</string>
+    <string name="tx_unsupported">Не передаётся (нет в таблице Морзе): %1$s</string>
+    <string name="tx_camera_error">Камера недоступна: %1$s</string>
+
+    <string name="rx_alphabet">Разбор текста</string>
+    <string name="alpha_ru">Русский</string>
+    <string name="alpha_en">English</string>
+    <string name="alpha_auto">Авто</string>
+    <string name="rx_alpha_tip">«Авто» угадывает язык по частым словам: совпадающие коды (например, В = .-- и W = .--) разбираются по выбранной таблице. Если слов не распознано, берётся русский вариант. Ё передаётся как Е.</string>
+    <string name="rx_received_count">принято символов: %1$d</string>
+    <string name="rx_receiving">Приём… направьте камеру на источник света</string>
+    <string name="rx_level">уровень: %1$d</string>
 </resources>
