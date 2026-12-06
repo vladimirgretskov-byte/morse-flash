@@ -74,10 +74,11 @@
                     tools:text="Не передаётся: №" />
 
                 <TextView
+                    android:id="@+id/txSpeed"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="@string/tx_speed" />
+                    tools:text="Скорость: точка = 140 мс" />
 
                 <SeekBar
                     android:id="@+id/speedSeek"
