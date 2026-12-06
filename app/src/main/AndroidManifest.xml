@@ -11,7 +11,6 @@
 
     <!-- foreground-service для передачи в фоне (Android 14+) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DEVICE_CONTROL" />
 
     <uses-feature android:name="android.hardware.camera" android:required="true" />
     <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
@@ -34,10 +33,16 @@
             </intent-filter>
         </activity>
 
+        <!-- specialUse: вспышка используется как оптический модем, а не как фонарь.
+             Тип deviceControl появился только в API 35, а проект собран на SDK 34. -->
         <service
             android:name=".tx.FlashlightService"
             android:exported="false"
-            android:foregroundServiceType="deviceControl" />
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Optical data modem: the flashlight transmits and receives Morse code light signals." />
+        </service>
 
     </application>
 
