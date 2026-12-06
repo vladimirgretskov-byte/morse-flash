@@ -34,7 +34,7 @@ class FlashlightService : Service() {
 
     private val binder = LocalBinder()
 
-    inner class LocalBinder {
+    inner class LocalBinder : Binder() {
         val isSending: Boolean get() = job?.isActive == true
         fun stop() = stopSending()
     }
@@ -49,8 +49,8 @@ class FlashlightService : Service() {
                 return START_NOT_STICKY
             }
             else -> {
-                val text = intent.getStringExtra(EXTRA_TEXT).orEmpty()
-                val unit = intent.getLongExtra(EXTRA_UNIT, DEFAULT_UNIT)
+                val text = intent?.getStringExtra(EXTRA_TEXT).orEmpty()
+                val unit = intent?.getLongExtra(EXTRA_UNIT, DEFAULT_UNIT) ?: DEFAULT_UNIT
                 if (text.isNotBlank()) startSending(text, unit)
             }
         }
