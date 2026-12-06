@@ -118,7 +118,7 @@ class FlashlightService : Service() {
             .build()
 
         val type = if (android.os.Build.VERSION.SDK_INT >= 34)
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_DEVICE_CONTROL else 0
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
         try {
             if (android.os.Build.VERSION.SDK_INT >= 29) {
                 startForeground(NOTIF_ID, notification, type)
