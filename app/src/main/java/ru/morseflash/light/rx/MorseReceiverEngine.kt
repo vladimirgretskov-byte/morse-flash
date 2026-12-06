@@ -20,7 +20,9 @@ class MorseReceiverEngine(
     var unitMs: Long = 200L,
     var sensitivity: Float = 0.14f, // доля пиковой яркости (0.05..0.5)
     var minPulseMs: Long = 45L,
-    var maxSymbolMs: Long = 2500L
+    var maxSymbolMs: Long = 2500L,
+    /** Таблица разбора: русская, латинская или автоопределение по словарю. */
+    var alphabet: MorseCodec.DecodeMode = MorseCodec.DecodeMode.AUTO
 ) {
 
     interface Listener {
@@ -157,7 +159,7 @@ class MorseReceiverEngine(
 
     private fun publish() {
         val m = receivedMorse
-        listener?.onMorseChanged(m, MorseCodec.morseToText(m))
+        listener?.onMorseChanged(m, MorseCodec.morseToText(m, alphabet))
     }
 
     private fun median(list: Iterable<Float>): Float {
