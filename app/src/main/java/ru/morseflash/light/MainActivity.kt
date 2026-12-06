@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.Log
+import android.view.View
 import android.widget.SeekBar
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -92,14 +93,24 @@ class MainActivity : AppCompatActivity() {
         b.inputText.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b2: Int, c: Int) = Unit
             override fun onTextChanged(s: CharSequence?, a: Int, b2: Int, c: Int) = Unit
-            override fun afterTextChanged(s: Editable?) {
-                b.morsePreview.text = MorseCodec.textToMorse(s?.toString().orEmpty())
-            }
+            override fun afterTextChanged(s: Editable?) = showPreview(s?.toString().orEmpty())
         })
-        b.morsePreview.text = MorseCodec.textToMorse(b.inputText.text?.toString().orEmpty())
+        showPreview(b.inputText.text?.toString().orEmpty())
 
         b.btnSend.setOnClickListener { send() }
         b.btnStop.setOnClickListener { stopSending() }
+    }
+
+    /**
+     * Живой предпросмотр: морзе-код + предупреждение о символах, которых нет
+     * в таблице (эмодзи, №, редкие знаки). Без подсказки русское слово может
+     * «молча» исчезнуть из предпросмотра, и пользователь не поймёт почему.
+     */
+    private fun showPreview(text: String) {
+        b.morsePreview.text = MorseCodec.textToMorse(text)
+        val skipped = MorseCodec.unsupported(text)
+        b.txWarn.text = getString(R.string.tx_unsupported, skipped)
+        b.txWarn.visibility = if (skipped.isEmpty()) View.GONE else View.VISIBLE
     }
 
     /** Точка в миллисекундах: SeekBar progress 0..340 -> 60..400 мс. */
@@ -108,7 +119,7 @@ class MainActivity : AppCompatActivity() {
     private fun send() {
         val text = b.inputText.text?.toString().orEmpty().trim()
         if (text.isEmpty()) {
-            toast("Введите текст")
+            toast(getString(R.string.tx_empty))
             return
         }
         // Фонарик и камера не работают одновременно — сначала глушим приёмник
@@ -133,6 +144,9 @@ class MainActivity : AppCompatActivity() {
     // ================= ПРИЁМНИК =================
 
     private fun setupReceiver() {
+        b.rxAlphabet.addOnButtonCheckedListener { _, checkedId, _ ->
+            receiverEngine?.alphabet = alphabetFor(checkedId)
+        }
         b.btnRx.setOnClickListener {
             if (receiving) stopReceiving() else startReceivingRequest()
         }
@@ -172,13 +186,16 @@ class MainActivity : AppCompatActivity() {
 
         val engine = MorseReceiverEngine(
             unitMs = 200L,
-            sensitivity = (b.sensSeek.progress + 5) / 100f
+            sensitivity = (b.sensSeek.progress + 5) / 100f,
+            alphabet = alphabetFor(b.rxAlphabet.checkedButtonId)
         ).apply {
             listener = object : MorseReceiverEngine.Listener {
                 override fun onMorseChanged(morse: String, text: String) = runOnUiThread {
                     b.receivedMorse.text = morse
                     b.receivedText.text = text
-                    if (text.isNotBlank()) b.rxStatus.text = "принято символов: ${text.length}"
+                    if (text.isNotBlank()) {
+                        b.rxStatus.text = getString(R.string.rx_received_count, text.length)
+                    }
                 }
 
                 override fun onStatus(status: String) = runOnUiThread {
@@ -194,7 +211,7 @@ class MainActivity : AppCompatActivity() {
             val now = System.currentTimeMillis()
             if (now - lastLevelUiMs > 120) {
                 lastLevelUiMs = now
-                runOnUiThread { b.levelLabel.text = "level: ${level.toInt()}" }
+                runOnUiThread { b.levelLabel.text = getString(R.string.rx_level, level.toInt()) }
             }
         }
         this.analyzer = analyzer
@@ -222,10 +239,10 @@ class MainActivity : AppCompatActivity() {
 
                 receiving = true
                 setRxUi(true)
-                b.rxStatus.text = "Приём... направьте камеру на источник света"
+                b.rxStatus.text = getString(R.string.rx_receiving)
             } catch (e: Exception) {
                 Log.e(TAG, "Не удалось запустить камеру", e)
-                toast("Камера недоступна: ${e.message}")
+                toast(getString(R.string.tx_camera_error, e.message.orEmpty()))
                 stopReceiving()
             }
         }
@@ -262,7 +279,14 @@ class MainActivity : AppCompatActivity() {
             if (running) R.string.btn_rx_stop else R.string.btn_rx_start
         )
         if (!running) b.rxStatus.text = getString(R.string.rx_idle)
-        b.levelLabel.text = "level: 0"
+        b.levelLabel.text = getString(R.string.rx_level, 0)
+    }
+
+    /** Кнопка переключателя -> таблица разбора. */
+    private fun alphabetFor(buttonId: Int): MorseCodec.DecodeMode = when (buttonId) {
+        R.id.btnAlphaRu -> MorseCodec.DecodeMode.RU
+        R.id.btnAlphaEn -> MorseCodec.DecodeMode.EN
+        else -> MorseCodec.DecodeMode.AUTO
     }
 
     // ================= СЛУЖЕБНОЕ =================
