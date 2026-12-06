@@ -78,7 +78,7 @@ class MainActivity : AppCompatActivity() {
     // ================= ПЕРЕДАТЧИК =================
 
     private fun setupTransmitter() {
-        val speedLabel = { unit: Int -> getString(R.string.tx_speed, unit) }
+        val speedLabel = { unit: Long -> getString(R.string.tx_speed, unit) }
         b.txSpeed.text = speedLabel(unitMs())
 
         b.speedSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
