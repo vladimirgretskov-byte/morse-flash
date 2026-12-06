@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">Morse Flash</string>
+
+    <string name="tx_title">Передатчик (вспышка)</string>
+    <string name="tx_hint">Текст для отправки</string>
+    <string name="tx_speed">Скорость: точка = %1$d мс</string>
+    <string name="tx_tip">Подсказка: наведите фонарик другого телефона на камеру приёмника с расстояния 0.3–3 м. На время передачи приёмник автоматически останавливается — фонарик и камера не могут работать одновременно на большинстве устройств.</string>
+
+    <string name="rx_title">Приёмник (камера)</string>
+    <string name="rx_sensitivity">Чувствительность (порог срабатывания)</string>
+    <string name="rx_idle">Приём остановлен</string>
+
+    <string name="btn_send">Отправить вспышкой</string>
+    <string name="btn_stop">Стоп</string>
+    <string name="btn_rx_start">Начать приём</string>
+    <string name="btn_rx_stop">Остановить приём</string>
+    <string name="btn_clear">Очистить</string>
+
+    <string name="tx_idle">Готов к отправке</string>
+    <string name="tx_running">Передача…</string>
+    <string name="channel_tx">Передача Морзе</string>
+
+    <string name="permission_camera">Для приёмника нужна камера</string>
+    <string name="no_torch">Фонарик не найден или занят</string>
+</resources>
