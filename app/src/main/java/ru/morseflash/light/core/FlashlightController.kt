@@ -86,11 +86,6 @@ open class FlashlightController(context: Context) {
             cameraManager.setTorchMode(id, false)
         } catch (_: Exception) {
         }
-        try {
-            // Закрываем все камеры этого id (открытую держит CameraDevice.StateCallback)
-            cameraManager.closeCamera(id)
-        } catch (_: Exception) {
-        }
         opened = false
         lastState = false
     }
