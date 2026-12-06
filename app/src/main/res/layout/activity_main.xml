@@ -49,9 +49,9 @@
                         android:id="@+id/inputText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="textMultiCapCharacters|textNoSuggestions"
+                        android:inputType="textMultiLine|textCapCharacters|textNoSuggestions"
                         android:maxLines="4"
-                        android:text="SOS" />
+                        tools:text="ПРИВЕТ МИР" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <TextView
@@ -61,7 +61,17 @@
                     android:layout_marginTop="6dp"
                     android:fontFamily="monospace"
                     android:textSize="15sp"
-                    android:text="... --- ..." />
+                    tools:text=".--. .-. .. ...- .  -- .. .-." />
+
+                <TextView
+                    android:id="@+id/txWarn"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="#B00020"
+                    android:textSize="12sp"
+                    android:visibility="gone"
+                    tools:text="Не передаётся: №" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -129,6 +139,44 @@
                     android:text="@string/rx_title"
                     android:textSize="18sp"
                     android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/rx_alphabet"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/rxAlphabet"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    app:checkedButton="@+id/btnAlphaAuto"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnAlphaRu"
+                        style="?attr/materialButtonOutlinedStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/alpha_ru" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnAlphaEn"
+                        style="?attr/materialButtonOutlinedStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/alpha_en" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnAlphaAuto"
+                        style="?attr/materialButtonOutlinedStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/alpha_auto" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
 
                 <FrameLayout
                     android:layout_width="match_parent"
